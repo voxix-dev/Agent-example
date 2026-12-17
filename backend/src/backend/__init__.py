@@ -3,5 +3,5 @@ import asyncio
 from .main import app
 
 
-def main():
+def main() -> None:
     asyncio.run(app())

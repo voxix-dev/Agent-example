@@ -2,19 +2,20 @@ import os
 import sys
 
 import openai
-import requests
 from agents import (
     Agent,
     AsyncOpenAI,
     OpenAIChatCompletionsModel,
     Runner,
-    function_tool,
+    RunResult,
     set_tracing_disabled,
 )
 from dotenv import load_dotenv
 
+from .tools import power
 
-async def app():
+
+async def app() -> None:
     load_dotenv()
     api_key = os.getenv("GROK_API_KEY")
 
@@ -33,14 +34,14 @@ async def app():
 
     query = "Oblicz 7^0.123"
     try:
-        result = await Runner.run(agent, query)
+        result: RunResult = await Runner.run(agent, query)
     except openai.PermissionDeniedError as e:
         print(e)
         sys.exit(1)
     print_run(result)
 
 
-def print_run(response):
+def print_run(response: RunResult) -> None:
     print("\n--- Agent response ---")
     print(response.final_output)
 
@@ -55,34 +56,3 @@ def print_run(response):
     for i, item in enumerate(response.new_items, 1):
         print(f"\nStep {i}: {item.type}")
         print(item.raw_item)
-
-
-@function_tool
-def power(x: float, y: float) -> float:
-    """Oblicza x podniesione do potęgi y.
-
-    Args:
-        x: Podstawa potęgi.
-        y: Wykładnik potęgi.
-    """
-    print(f"Wywołuję narzędzie power z parametrami: x={x}, y={y}")
-    return x**y
-
-
-@function_tool
-def get_weather(latitude: float, longitude: float):
-    """Pobiera aktualną temperaturę dla podanych współrzędnych w stopniach Celsjusza.
-
-    Args:
-        latitude: Szerokość geograficzna.
-        longitude: Długość geograficzna.
-    """
-    print(f"Wywołuję narzędzie get_weather z parametrami: lat.={latitude}, long.={longitude}")
-    response = requests.get(
-        f"https://api.open-meteo.com/v1/forecast?"
-        f"latitude={latitude}&longitude={longitude}&"
-        f"current=temperature_2m,wind_speed_10m&"
-        f"hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
-    )
-    data = response.json()
-    return data["current"]["temperature_2m"]
