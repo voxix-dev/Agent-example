@@ -1,21 +1,22 @@
-import requests
 import os
-import asyncio
-from dotenv import load_dotenv
+import sys
+
+import openai
+import requests
 from agents import (
     Agent,
     AsyncOpenAI,
-    function_tool,
     OpenAIChatCompletionsModel,
     Runner,
+    function_tool,
     set_tracing_disabled,
 )
-import openai
+from dotenv import load_dotenv
 
 
 async def app():
     load_dotenv()
-    api_key = os.getenv('GROK_API_KEY')
+    api_key = os.getenv("GROK_API_KEY")
 
     if not api_key:
         raise ValueError("API_KEY is not set")
@@ -27,14 +28,15 @@ async def app():
         name="agent",
         model=OpenAIChatCompletionsModel(model="openai/gpt-oss-120b", openai_client=client),
         tools=[power],
-        instructions="Jesteś pomocnym agentem.")
+        instructions="Jesteś pomocnym agentem.",
+    )
 
     query = "Oblicz 7^0.123"
     try:
         result = await Runner.run(agent, query)
     except openai.PermissionDeniedError as e:
         print(e)
-        exit(1)
+        sys.exit(1)
     print_run(result)
 
 
@@ -64,7 +66,8 @@ def power(x: float, y: float) -> float:
         y: Wykładnik potęgi.
     """
     print(f"Wywołuję narzędzie power z parametrami: x={x}, y={y}")
-    return x ** y
+    return x**y
+
 
 @function_tool
 def get_weather(latitude: float, longitude: float):
@@ -79,8 +82,7 @@ def get_weather(latitude: float, longitude: float):
         f"https://api.open-meteo.com/v1/forecast?"
         f"latitude={latitude}&longitude={longitude}&"
         f"current=temperature_2m,wind_speed_10m&"
-        f"hourly=temperature_2m,relative_humidity_2m,wind_speed_10m")
+        f"hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
+    )
     data = response.json()
-    return data['current']['temperature_2m']
-
-
+    return data["current"]["temperature_2m"]
