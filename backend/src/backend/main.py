@@ -13,7 +13,7 @@ from agents import (
 import openai
 
 
-async def main():
+async def app():
     load_dotenv()
     api_key = os.getenv('GROK_API_KEY')
 
@@ -84,5 +84,3 @@ def get_weather(latitude: float, longitude: float):
     return data['current']['temperature_2m']
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
