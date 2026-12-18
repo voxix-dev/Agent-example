@@ -1,5 +1,4 @@
 import openai
-import logging
 import litellm
 
 from agents import (
@@ -14,7 +13,6 @@ from agents import (
 )
 from dotenv import load_dotenv
 
-from .tools import power, get_weather
 
 agent = Agent(
     name="agent",
@@ -26,13 +24,26 @@ agent = Agent(
     instructions="Obsługuj wyłącznie potęgowanie i pogodę w Polsce.",
 )
 
-load_dotenv()
-
-litellm.suppress_debug_info = True
-logging.getLogger("LiteLLM").setLevel(logging.ERROR)
 
 set_tracing_disabled(disabled=True)
 
 
 async def query_agent(prompt: str) -> RunResult:
     return await Runner.run(agent, prompt)
+
+
+def debug_print_run(response: RunResult) -> None:
+    print("\n--- Agent response ---")
+    print(response.final_output)
+
+    usage = response.context_wrapper.usage
+
+    print("\n--- Token usage ---")
+    print("LLM calls:", usage.requests)
+    print("Input tokens:", usage.input_tokens)
+    print("Output tokens:", usage.output_tokens)
+
+    print("\n--- Agent steps ---")
+    for i, item in enumerate(response.new_items, 1):
+        print(f"\nStep {i}: {item.type}")
+        print(item.raw_item)
