@@ -24,8 +24,12 @@ class AgentService:
         )
 
     async def ask(self, prompt: str, ctx: RunContext) -> RunResult:
-        res = await Runner.run(self.agent, prompt)
-        return res
+        result = await Runner.run(
+            starting_agent=self.agent,
+            input=prompt,
+            context=ctx,
+        )
+        return result
 
     def _debug_print_run(response: RunResult) -> None:
         print("\n--- Agent response ---")

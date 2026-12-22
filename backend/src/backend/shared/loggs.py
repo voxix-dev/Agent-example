@@ -2,5 +2,5 @@ import logging
 
 
 def configure_logging() -> None:
-    logging.basicConfig(level=logging.INFO)
-    logging.getLogger("LiteLLM").setLevel(logging.ERROR)
+    logging.basicConfig(level=logging.DEBUG)
+    logging.getLogger("LiteLLM").setLevel(logging.DEBUG)

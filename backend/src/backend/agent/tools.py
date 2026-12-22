@@ -10,8 +10,8 @@ def _tool_enabled(
     return lambda ctx, _agent: tool_id in ctx.context.enabled_tool_ids
 
 
-@function_tool
-def power(x: float, y: float, is_enabled: Optional[bool] = _tool_enabled("power")) -> float:
+@function_tool(is_enabled = _tool_enabled("power"))
+def power(x: float, y: float) -> float:
     """Oblicza x podniesione do potęgi y.
 
     Args:
@@ -22,8 +22,8 @@ def power(x: float, y: float, is_enabled: Optional[bool] = _tool_enabled("power"
     return x**y
 
 
-@function_tool
-def weather(latitude: float, longitude: float, is_enabled: bool = _tool_enabled("weather")) -> int | float:
+@function_tool(is_enabled = _tool_enabled("weather"))
+def weather(latitude: float, longitude: float) -> int | float:
     """Pobiera aktualną temperaturę dla podanych współrzędnych w stopniach Celsjusza.
 
     Args:
