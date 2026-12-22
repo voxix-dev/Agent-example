@@ -1,9 +1,17 @@
+from __future__ import annotations
+from typing import Optional, TYPE_CHECKING
+from collections.abc import Callable
+from agents import function_tool, RunContextWrapper, Agent
 import requests
-from agents import function_tool
+
+def _tool_enabled(
+    tool_id: str,
+) -> Callable[[RunContextWrapper[RunContext], Agent[RunContext]], bool]:
+    return lambda ctx, _agent: tool_id in ctx.context.enabled_tool_ids
 
 
 @function_tool
-def power(x: float, y: float) -> float:
+def power(x: float, y: float, is_enabled: Optional[bool] = _tool_enabled("power")) -> float:
     """Oblicza x podniesione do potęgi y.
 
     Args:
@@ -15,7 +23,7 @@ def power(x: float, y: float) -> float:
 
 
 @function_tool
-def get_weather(latitude: float, longitude: float) -> int | float:
+def weather(latitude: float, longitude: float, is_enabled: bool = _tool_enabled("weather")) -> int | float:
     """Pobiera aktualną temperaturę dla podanych współrzędnych w stopniach Celsjusza.
 
     Args:

@@ -1,7 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Request
-from api.schemas import AskRequest, AskResponse
-from agent.service import AgentService
+from backend.shared.schemas import AskRequest, AskResponse, TOOL_REGISTRY
+from backend.agent.service import AgentService
+from backend.shared.schemas import RunContext
 
 router = APIRouter()
 
@@ -15,4 +16,6 @@ async def ask(
     body: AskRequest,
     service: Annotated[AgentService, Depends(get_agent_service)],
 ) -> AskResponse:
-    return AskResponse(answer=await service.ask(body))
+    ctx = RunContext.from_requested_tool_ids(body.tools)
+    result = await service.ask(body.prompt, ctx)
+    return AskResponse(answer=result.final_output)
