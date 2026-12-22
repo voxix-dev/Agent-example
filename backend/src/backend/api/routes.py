@@ -18,4 +18,4 @@ async def ask(
 ) -> AskResponse:
     ctx = RunContext.from_requested_tool_ids(body.tools)
     result = await service.ask(body.prompt, ctx)
-    return AskResponse(answer=result.final_output )
+    return AskResponse(answer=result.final_output)

@@ -9,6 +9,7 @@ from agents import (
     Runner,
     ModelSettings,
 )
+from backend.shared.schemas import RunContext
 
 
 class AgentService:

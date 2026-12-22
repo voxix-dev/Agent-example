@@ -11,13 +11,13 @@ class RunContext:
     @classmethod
     def from_requested_tool_ids(
         cls,
-        requested_ids: frozenset[str],
+        requested_ids: frozenset[str] | list[str],
     ) -> "RunContext":
         unknown = requested_ids - TOOL_REGISTRY.keys()
         if unknown:
             raise ValueError(f"Unknown tool IDs: {', '.join(sorted(unknown))}")
 
-        return cls(enabled_tool_ids=requested_ids)
+        return cls(enabled_tool_ids=frozenset(requested_ids))
 
 
 class AskRequest(BaseModel):
