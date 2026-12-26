@@ -49,8 +49,8 @@ def weather(latitude: float, longitude: float) -> int | float:
         f"https://api.open-meteo.com/v1/forecast?"
         f"latitude={latitude}&longitude={longitude}&"
         f"current=temperature_2m,wind_speed_10m&"
-        f"hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
-+        , timeout=(3.05, 10)
+        f"hourly=temperature_2m,relative_humidity_2m,wind_speed_10m",
+        timeout=(3.05, 10),
     )
     data = response.json()
     return data["current"]["temperature_2m"]
