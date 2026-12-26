@@ -1,14 +1,27 @@
-from __future__ import annotations
-from typing import TYPE_CHECKING
-from collections.abc import Callable
-from agents import function_tool, RunContextWrapper, Agent
+from backend.shared.schemas import RunContext
+from typing import Callable, Any, cast
+from agents import function_tool, RunContextWrapper, Tool, AgentBase
 import requests
 
 
 def _tool_enabled(
     tool_id: str,
-) -> Callable[[RunContextWrapper[RunContext], Agent[RunContext]], bool]:
-    return lambda ctx, _agent: tool_id in ctx.context.enabled_tool_ids
+) -> Callable[[RunContextWrapper[Any], AgentBase[Any]], bool]:
+    def enabled(ctx: RunContextWrapper[Any], _agent: AgentBase[Any]) -> bool:
+        run_context = cast(RunContext, ctx.context)
+        return tool_id in run_context.enabled_tool_ids
+
+    return enabled
+
+
+def get_context_tools(
+    requested_ids: frozenset[str] | list[str],
+) -> RunContext:
+    unknown = requested_ids - TOOL_REGISTRY.keys()
+    if unknown:
+        raise ValueError(f"Unknown tool IDs: {', '.join(sorted(unknown))}")
+
+    return RunContext(enabled_tool_ids=frozenset(requested_ids))
 
 
 @function_tool(is_enabled=_tool_enabled("power"))
@@ -40,3 +53,11 @@ def weather(latitude: float, longitude: float) -> int | float:
     )
     data = response.json()
     return data["current"]["temperature_2m"]
+
+
+TOOL_REGISTRY = {
+    "weather": weather,
+    "power": power,
+}
+
+ALL_TOOLS: list[Tool] = list(TOOL_REGISTRY.values())

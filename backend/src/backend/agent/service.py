@@ -1,6 +1,6 @@
 import openai
 import litellm
-from .tool_registry import ALL_TOOLS
+from .tools import ALL_TOOLS
 from agents import (
     Agent,
     AsyncOpenAI,
