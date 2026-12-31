@@ -2,16 +2,15 @@ import streamlit as st
 import requests
 import os
 from dotenv import load_dotenv
-BASE_URL=  os.getenv("API_URL", "http://localhost:8000")
 
-def query_agent(prompt : str,tools: list)-> str:
+BASE_URL = os.getenv("API_URL", "http://localhost:8000")
+
+
+def query_agent(prompt: str, tools: list) -> str:
     url = f"{BASE_URL}/ask"
-    payload = {
-        "prompt": prompt,
-        "tools": tools  
-    }
+    payload = {"prompt": prompt, "tools": tools}
     response = requests.post(url, json=payload, timeout=30)
-    return response.json()['answer']
+    return response.json()["answer"]
 
 
 st.set_page_config(page_title="Simple Agent", page_icon="💬")
@@ -36,9 +35,8 @@ if prompt := st.chat_input("Type a message"):
 
     with st.chat_message("user"):
         st.write(prompt)
-    response = query_agent(prompt,selected_tools)
+    response = query_agent(prompt, selected_tools)
     st.session_state.messages.append({"role": "assistant", "content": response})
 
     with st.chat_message("assistant"):
         st.write(response)
-
