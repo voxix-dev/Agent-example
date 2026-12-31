@@ -12,16 +12,17 @@ BASE_URL = os.getenv("API_URL", "http://localhost:8000")
 def query_agent(prompt: str, tools: list) -> str | None:
     url = f"{BASE_URL}/ask"
     payload = {"prompt": prompt, "tools": tools}
-    for attempt in range(5):
+    for attempt in range(10):
         try:
             response = requests.post(url, json=payload, timeout=30)
             response.raise_for_status()
             anwser = response.json()["answer"]
             return anwser
         except (requests.exceptions.RequestException, ValueError):
-            if attempt == 2:
+            if attempt == 9:
                 raise
-            time.sleep(random.uniform(0, 0.2) + 0.5 * 2 * attempt)
+            # sleep between attemts, more delay between attempts based on attemt index
+            time.sleep(random.uniform(0, 0.5) + 0.5 * 2 * attempt)
 
 
 st.set_page_config(page_title="Simple Agent", page_icon="💬")
